@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Working Muscle — Naming, Movement &amp; Tissue Study Tool</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Spline+Sans+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap');
+
+  :root {
+    --ink: #2a1f1a;
+    --paper: #f4 ede1;
+    --paper: #f4ede1;
+    --blood: #8c1d18;
+    --blood-deep: #5e1310;
+    --muscle: #b8483f;
+    --tendon: #d9c7a3;
+    --bone: #efe6d2;
+    --highlight: #f0d264;
+    --line: #cbb994;
+    --accent: #4a6b5e;
+    --shadow: rgba(60, 30, 20, 0.18);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Newsreader', Georgia, serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(184,72,63,0.06), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(74,107,94,0.07), transparent 45%),
+      var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 18px;
+    background-attachment: fixed;
+  }
+
+  /* subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    z-index: 0;
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px 120px; position: relative; z-index: 1; }
+
+  header.hero {
+    padding: 80px 0 48px;
+    border-bottom: 3px double var(--blood-deep);
+    margin-bottom: 8px;
+  }
+  .kicker {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--blood);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(38px, 7vw, 72px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: var(--blood-deep);
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: italic; color: var(--muscle); }
+  .lede {
+    font-size: 20px;
+    max-width: 620px;
+    color: #4a3a2e;
+  }
+
+  /* "How it was made" panel */
+  .meta-panel {
+    background: linear-gradient(180deg, rgba(217,199,163,0.4), rgba(217,199,163,0.15));
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    padding: 28px 32px;
+    margin: 40px 0 56px;
+    border-radius: 2px;
+  }
+  .meta-panel h2 {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .meta-panel p { font-size: 16px; margin-bottom: 12px; }
+  .meta-panel p:last-child { margin-bottom: 0; }
+  .meta-panel code {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 13px;
+    background: rgba(140,29,24,0.08);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--blood-deep);
+  }
+
+  .hint {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 13px;
+    color: var(--blood);
+    background: var(--highlight);
+    padding: 8px 14px;
+    border-radius: 20px;
+    margin: 8px 0 40px;
+    box-shadow: 0 2px 0 rgba(140,29,24,0.2);
+  }
+
+  /* tab navigation */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    border-bottom: 2px solid var(--line);
+    margin: 0 0 40px;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 40;
+    padding-top: 8px;
+  }
+  .tab-btn {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 18px;
+    cursor: pointer;
+    color: var(--accent);
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { color: var(--blood); }
+  .tab-btn.active { color: var(--blood-deep); border-bottom-color: var(--blood); font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* glossary */
+  #tab-glossary > h2 {
+    font-family: 'Fraunces', serif; font-weight: 900;
+    font-size: 40px; color: var(--blood-deep); margin-bottom: 8px;
+  }
+  .glossary-intro { color:#4a3a2e; margin-bottom: 8px; max-width: 620px; }
+  .gloss-search {
+    width: 100%; max-width: 380px;
+    font-family: 'Newsreader', serif; font-size: 16px;
+    padding: 10px 14px; margin: 14px 0 30px;
+    border: 1.5px solid var(--line); border-radius: 4px;
+    background: var(--paper); color: var(--ink);
+  }
+  .gloss-search:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .gloss-card {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--muscle);
+    border-radius: 3px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    background: rgba(239,230,210,0.5);
+  }
+  .gloss-card h4 {
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 22px; color: var(--blood-deep);
+    margin-bottom: 2px;
+  }
+  .gloss-card .gloss-cat {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .gloss-card .gloss-def { margin-bottom: 10px; }
+  .gloss-card .gloss-ex {
+    font-size: 16px;
+    padding: 10px 14px;
+    background: rgba(240,210,100,0.2);
+    border-radius: 3px;
+    color: #4a3a2e;
+  }
+  .gloss-card .gloss-ex b {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--blood); display: block; margin-bottom: 3px;
+  }
+  .gloss-empty { color: var(--accent); font-style: italic; padding: 20px 0; }
+
+  /* ELI5 toggle */
+  .eli5-btn {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--accent); color: var(--bone);
+    border: none; border-radius: 20px;
+    padding: 8px 16px; margin: 0 0 22px 52px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    box-shadow: 0 2px 0 rgba(74,107,94,0.35);
+    transition: background 0.15s;
+  }
+  .eli5-btn:hover { background: #3a564b; }
+  .eli5-btn .chev { transition: transform 0.2s; }
+  .eli5-btn.open .chev { transform: rotate(180deg); }
+  .eli5-panel {
+    display: none;
+    margin: 0 0 24px 52px;
+    padding: 20px 24px;
+    background: rgba(74,107,94,0.1);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: 3px;
+  }
+  .eli5-panel.open { display: block; }
+  .eli5-panel .eli5-head {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 8px;
+  }
+  .eli5-panel p { font-size: 17px; margin-bottom: 10px; }
+  .eli5-panel p:last-child { margin-bottom: 0; }
+
+  /* in-story figures */
+  .disease-fig {
+    margin: 0 0 22px 52px;
+    border: 1px solid var(--line);
+    background: var(--bone);
+    border-radius: 4px;
+    padding: 14px;
+    box-shadow: 0 6px 18px var(--shadow);
+  }
+  .disease-fig.portrait { max-width: 330px; }
+  .disease-fig img { width: 100%; height: auto; display: block; border-radius: 2px; }
+  .disease-fig figcaption {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    margin-top: 10px; line-height: 1.55;
+  }
+  .disease-fig figcaption b { color: var(--blood); }
+
+  /* real stories tab */
+  #tab-stories > h2 {
+    font-family: 'Fraunces', serif; font-weight: 900;
+    font-size: 40px; color: var(--blood-deep); margin-bottom: 8px;
+  }
+  .stories-intro { color:#4a3a2e; margin-bottom: 30px; max-width: 620px; }
+  .story-group { margin-bottom: 42px; }
+  .story-group > h3 {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 26px;
+    color: var(--blood-deep); margin-bottom: 2px;
+  }
+  .story-group .sg-sub {
+    font-family: 'Spline Sans Mono', monospace; font-size: 11px;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--line);
+  }
+  .story-card {
+    display: flex; gap: 16px; align-items: flex-start;
+    text-decoration: none; color: inherit;
+    border: 1px solid var(--line); border-left: 4px solid var(--muscle);
+    border-radius: 3px; padding: 16px 20px; margin-bottom: 12px;
+    background: rgba(239,230,210,0.5);
+    transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  .story-card:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px var(--shadow); }
+  .story-card:focus-visible { outline: 2px solid var(--accent); }
+  .sc-thumb {
+    flex: 0 0 84px; width: 84px; height: 84px;
+    border-radius: 4px; object-fit: cover;
+    border: 1px solid var(--line); background: var(--tendon);
+  }
+  .sc-thumb-ph {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; line-height: 1;
+    background: linear-gradient(135deg, var(--tendon), var(--bone));
+  }
+  .sc-body { flex: 1; min-width: 0; }
+  .story-card .sc-title {
+    font-family: 'Fraunces', serif; font-weight: 600; font-size: 20px;
+    color: var(--blood-deep); margin-bottom: 5px;
+  }
+  .story-card .sc-title .arrow { font-family: 'Spline Sans Mono', monospace; font-size: 15px; color: var(--muscle); }
+  .story-card .sc-meta {
+    font-family: 'Spline Sans Mono', monospace; font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+  }
+  .story-card .sc-desc { font-size: 16px; color: #3a2c22; }
+
+  /* "real story" link at the foot of each disease write-up */
+  .story-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 8px 0 0 52px;
+    font-family: 'Spline Sans Mono', monospace; font-size: 13px;
+    text-decoration: none; color: var(--blood);
+    background: var(--highlight); padding: 10px 16px; border-radius: 6px;
+    box-shadow: 0 2px 0 rgba(140,29,24,0.2);
+    transition: background 0.15s;
+  }
+  .story-link:hover { background: #f7e08a; }
+  .story-link b { color: var(--blood-deep); }
+
+  /* disease cards */
+  .disease {
+    margin-bottom: 64px;
+    position: relative;
+  }
+  .disease-num {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 90px;
+    color: rgba(184,72,63,0.13);
+    line-height: 0.7;
+    position: absolute;
+    top: -10px; left: -8px;
+    z-index: 0;
+  }
+  .disease h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 30px;
+    color: var(--blood-deep);
+    position: relative;
+    z-index: 1;
+    padding-left: 52px;
+    margin-bottom: 6px;
+  }
+  .disease .subtitle {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-left: 52px;
+    margin-bottom: 22px;
+  }
+  .disease .body { position: relative; z-index: 1; }
+  .disease .body p { margin-bottom: 16px; }
+
+  /* clickable bank terms */
+  .term {
+    color: var(--blood);
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px dotted var(--muscle);
+    transition: background 0.15s, color 0.15s;
+    padding: 0 1px;
+    border-radius: 2px;
+    text-decoration: none;
+  }
+  .term:hover { background: var(--highlight); color: var(--blood-deep); }
+  .term:focus-visible { outline: 2px solid var(--accent); }
+
+  .count-tag {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 10px;
+    padding-left: 52px;
+    opacity: 0.8;
+  }
+
+  /* popover / modal for definitions */
+  .pop-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(42,31,26,0.45);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .pop-backdrop.open { display: flex; }
+  .pop {
+    background: var(--bone);
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--blood);
+    max-width: 480px; width: 100%;
+    padding: 32px;
+    border-radius: 4px;
+    box-shadow: 0 30px 60px var(--shadow);
+    transform: translateY(10px) scale(0.98);
+    animation: pop-in 0.22s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes pop-in { to { transform: translateY(0) scale(1); } }
+  .pop .term-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 26px;
+    color: var(--blood-deep);
+    margin-bottom: 4px;
+  }
+  .pop .term-cat {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .pop .term-def { font-size: 17px; color: #3a2c22; }
+  .pop button.close {
+    margin-top: 24px;
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--blood);
+    color: var(--bone);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .pop button.close:hover { background: var(--blood-deep); }
+
+  /* QUIZ */
+  .quiz-section {
+    margin-top: 90px;
+    padding-top: 40px;
+    border-top: 3px double var(--blood-deep);
+  }
+  .quiz-section h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 40px;
+    color: var(--blood-deep);
+    margin-bottom: 8px;
+  }
+  .quiz-intro { color: #4a3a2e; margin-bottom: 12px; max-width: 600px; }
+  .progress-wrap {
+    height: 8px; background: var(--tendon); border-radius: 8px;
+    overflow: hidden; margin: 24px 0 40px;
+  }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--muscle), var(--blood));
+    transition: width 0.4s ease;
+  }
+
+  .q {
+    margin-bottom: 36px;
+    padding: 24px 26px;
+    background: rgba(239,230,210,0.55);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .q .q-num {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 12px; letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .q .q-text { font-size: 18px; font-weight: 500; margin-bottom: 18px; }
+  .opt {
+    display: block; width: 100%; text-align: left;
+    font-family: 'Newsreader', serif; font-size: 16px;
+    padding: 12px 16px; margin-bottom: 10px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--ink);
+  }
+  .opt:hover:not(:disabled) { border-color: var(--muscle); background: #fff; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: rgba(74,107,94,0.18); border-color: var(--accent); color: var(--blood-deep); font-weight: 600; }
+  .opt.wrong { background: rgba(140,29,24,0.12); border-color: var(--blood); text-decoration: line-through; opacity: 0.7; }
+  .feedback {
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 13px;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.right { background: rgba(74,107,94,0.15); color: var(--accent); }
+  .feedback.nope { background: rgba(140,29,24,0.1); color: var(--blood); }
+
+  .score-box {
+    position: sticky; bottom: 0;
+    background: var(--blood-deep);
+    color: var(--bone);
+    padding: 18px 28px;
+    border-radius: 6px 6px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Spline Sans Mono', monospace;
+    box-shadow: 0 -8px 30px var(--shadow);
+    z-index: 50;
+    margin-top: 40px;
+  }
+  .score-box .label { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.8; }
+  .score-box .val { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 900; }
+  .score-box button {
+    background: var(--highlight); color: var(--blood-deep);
+    border: none; padding: 10px 18px; border-radius: 4px;
+    font-family: 'Spline Sans Mono', monospace; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  }
+
+  .final-card {
+    display: none;
+    margin-top: 30px;
+    padding: 36px;
+    text-align: center;
+    background: var(--bone);
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--blood);
+    border-radius: 4px;
+  }
+  .final-card.show { display: block; }
+  .final-card .big {
+    font-family: 'Fraunces', serif; font-weight: 900;
+    font-size: 64px; color: var(--blood-deep); line-height: 1;
+  }
+  .final-card .grade { font-family:'Spline Sans Mono',monospace; letter-spacing:0.15em; text-transform:uppercase; margin: 12px 0; color: var(--accent);}
+  .final-card .msg { color: #4a3a2e; max-width: 460px; margin: 0 auto 20px; }
+  .final-card button {
+    background: var(--blood); color: var(--bone); border: none;
+    padding: 12px 24px; border-radius: 4px; cursor: pointer;
+    font-family: 'Spline Sans Mono', monospace; font-size: 13px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  footer { text-align:center; font-family:'Spline Sans Mono',monospace; font-size:12px; color:var(--accent); opacity:0.7; margin-top:60px;}
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; }
+    .disease-num { font-size: 60px; }
+    .disease h3, .disease .subtitle, .count-tag { padding-left: 0; }
+    .eli5-btn, .eli5-panel, .disease-fig, .story-link { margin-left: 0; }
+    h1 { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">Bio 40A · Chapters 9–11</div>
+    <h1>The Working <em>Muscle</em></h1>
+    <p class="lede">How a muscle is built and breaks down, how anatomists name it, and how it moves a joint — told through three short stories, and the real people behind the science. Every <strong>bolded</strong> term is drawn from your Ch.&nbsp;9–11 word bank — tap any of them to read its definition.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="concepts">Concept Stories</button>
+    <button class="tab-btn" data-tab="stories">Real Stories, Real People</button>
+    <button class="tab-btn" data-tab="glossary">Glossary</button>
+    <button class="tab-btn" data-tab="quiz">Quiz</button>
+  </nav>
+
+  <div class="tab-panel active" id="tab-concepts">
+
+  <div class="meta-panel">
+    <h2>◆ How this was made</h2>
+    <p>This page takes your 46-term Chapter 9–11 bank and weaves the terms into three short narratives — how a muscle is <em>built and broken down</em> (Ch&nbsp;10), how it is <em>named</em> (Ch&nbsp;11), and how it <em>moves a joint</em> (Ch&nbsp;9). Each story is written to use every term in its chapter at least once.</p>
+    <p>Every bank term is wrapped in a clickable <code>&lt;span class="term"&gt;</code> tied to a definitions dictionary. Tapping a term opens a popover with its category and meaning. Under the Quiz tab, a multiple-choice quiz tests every term with <strong>instant per-question feedback</strong>, a running score, and a <strong>“retry the ones you missed”</strong> loop that runs until you've cleared them all. Everything runs in the browser — pure HTML, CSS, and vanilla JavaScript.</p>
+  </div>
+
+  <div class="hint">👆 Tap any bolded word for a definition</div>
+
+  <!-- STORY 1 · Chapter 10 -->
+  <article class="disease">
+    <div class="disease-num">01</div>
+    <h3>Building &amp; Breaking Down Muscle</h3>
+    <div class="subtitle">Chapter 10 · how muscle tissue is born, grows, and is lost</div>
+    <button class="eli5-btn"><span class="label">Explain it like I'm 5</span><span class="chev">▾</span></button>
+    <div class="eli5-panel">
+      <div class="eli5-head">◆ Like you're five</div>
+      <p>Your muscles start as tiny builder cells that hold hands and merge into long muscle fibers before you're even born. A few builder cells stay behind your whole life as a little repair crew.</p>
+      <p>When you exercise, the fibers get thicker and stronger. When you stop, or get old, they shrink. If a muscle is hurt too badly for the repair crew to fix, the body patches the hole with scar instead.</p>
+    </div>
+    <div class="body">
+      <p>In the embryo, skeletal muscle is carved out of blocks of tissue called <span class="term" data-term="Mesodermal somites">mesodermal somites</span>. Inside them, precursor cells called <span class="term" data-term="Myoblast">myoblasts</span> line up and fuse into long, multinucleated <span class="term" data-term="Myotube">myotubes</span>, which mature into finished muscle fibers. Not every myoblast fuses — some stay tucked against the fiber as <span class="term" data-term="Satellite cell">satellite cells</span>, a lifelong repair crew.</p>
+      <p>Once built, a muscle constantly adapts. Resistance training drives <span class="term" data-term="Hypertrophy">hypertrophy</span> — existing fibers pack on more myofibrils and grow thicker. (True <span class="term" data-term="Hyperplasia">hyperplasia</span>, a rise in the <em>number</em> of fibers, barely happens in human skeletal muscle.) To feed the bigger, busier tissue, new capillaries sprout by <span class="term" data-term="Angiogenesis">angiogenesis</span>. Go the other way — immobilize a limb or cut its nerve — and the fibers shrink in <span class="term" data-term="Atrophy">atrophy</span>; decades of aging bring a slow, body-wide wasting called <span class="term" data-term="Sarcopenia">sarcopenia</span>. When damage outruns what the satellite cells can rebuild, the gap fills with scar instead, a process called <span class="term" data-term="Fibrosis">fibrosis</span>.</p>
+      <p>The same contractile idea is wired differently in the body's other muscle types. Cardiac cells are joined end-to-end at <span class="term" data-term="Intercalated disc">intercalated discs</span>, where <span class="term" data-term="Desmosome">desmosomes</span> rivet them together and gap junctions pass the signal along — and because heart muscle is <span class="term" data-term="Autorhythmic">autorhythmic</span>, it generates that signal itself, with no nerve required. Smooth muscle skips tidy sarcomeres altogether, anchoring its thin filaments to <span class="term" data-term="Dense body">dense bodies</span> scattered through the cell.</p>
+    </div>
+    <div class="count-tag">▸ 14 Chapter 10 terms</div>
+    <a class="story-link" href="https://en.wikipedia.org/wiki/Scott_Kelly_(astronaut)" target="_blank" rel="noopener noreferrer">📖 Real story: <b>a year in space &amp; muscle atrophy</b> ↗</a>
+  </article>
+
+  <!-- STORY 2 · Chapter 11 -->
+  <article class="disease">
+    <div class="disease-num">02</div>
+    <h3>How a Muscle Gets Its Name</h3>
+    <div class="subtitle">Chapter 11 · attachments, levers, and the logic of muscle names</div>
+    <button class="eli5-btn"><span class="label">Explain it like I'm 5</span><span class="chev">▾</span></button>
+    <div class="eli5-panel">
+      <div class="eli5-head">◆ Like you're five</div>
+      <p>Every muscle is a rope tied between two bones. One end barely moves (that's home base); the other end is the one that gets pulled.</p>
+      <p>Scientists name muscles like nicknames — by how big they are, how long, where they sit, which way the fibers run, how many heads they have, and what move they do. Learn the code and the name tells you the muscle.</p>
+    </div>
+    <div class="body">
+      <p>A muscle is a rope strung between two bones. Its <span class="term" data-term="Origin">origin</span> is the anchor on the more stationary bone; its <span class="term" data-term="Insertion">insertion</span> is the grip on the bone that actually moves — when the muscle shortens, the insertion is dragged toward the origin. Because bones are stiff rods that pivot at joints, every contraction works a system of <span class="term" data-term="Levers">levers</span> turning around <span class="term" data-term="Fulcrums">fulcrums</span> (the joints themselves).</p>
+      <p>Anatomists pack a muscle's whole description into its name. <strong>Size:</strong> <span class="term" data-term="Maximus">maximus</span> (largest), <span class="term" data-term="Medius">medius</span> (middle), <span class="term" data-term="Minimus">minimus</span> (smallest). <strong>Length:</strong> <span class="term" data-term="Longus">longus</span> (long) and <span class="term" data-term="Brevis">brevis</span> (short). <strong>Position:</strong> <span class="term" data-term="Lateralis">lateralis</span> (off to the side) and <span class="term" data-term="Medialis">medialis</span> (toward the midline). <strong>Fiber direction:</strong> <span class="term" data-term="Rectus">rectus</span> (straight) and <span class="term" data-term="Oblique">oblique</span> (slanted).</p>
+      <p>Names also count heads and call out the job. The prefix <span class="term" data-term="Bi">bi-</span> means two origins (biceps); <span class="term" data-term="Tri">tri-</span> means three (triceps). And the action words: a <span class="term" data-term="Flexor">flexor</span> bends a joint, an <span class="term" data-term="Extensor">extensor</span> straightens it, an <span class="term" data-term="Abductor">abductor</span> pulls a limb away from the midline, and an <span class="term" data-term="Adductor">adductor</span> draws it back in.</p>
+    </div>
+    <div class="count-tag">▸ 19 Chapter 11 terms</div>
+    <a class="story-link" href="https://en.wikipedia.org/wiki/Andreas_Vesalius" target="_blank" rel="noopener noreferrer">📖 Real story: <b>Vesalius, who named the muscles</b> ↗</a>
+  </article>
+
+  <!-- STORY 3 · Chapter 9 -->
+  <article class="disease">
+    <div class="disease-num">03</div>
+    <h3>How a Muscle Moves a Joint</h3>
+    <div class="subtitle">Chapter 9 · the vocabulary of body movement</div>
+    <button class="eli5-btn"><span class="label">Explain it like I'm 5</span><span class="chev">▾</span></button>
+    <div class="eli5-panel">
+      <div class="eli5-head">◆ Like you're five</div>
+      <p>There's a special word for every way your body can move — bending, straightening, twisting, pointing your toes, turning your foot in or out.</p>
+      <p>Once you know the words, you can describe any motion exactly: which joint, and which direction it went.</p>
+    </div>
+    <div class="body">
+      <p>Most joints trade between two opposites. <span class="term" data-term="Flexion">Flexion</span> decreases the angle between two bones (bending your elbow); <span class="term" data-term="Extension">extension</span> opens it back up (straightening). Spin a bone around its own long axis and you get <span class="term" data-term="Rotation">rotation</span> — and the shoulder blade adds its own pair: <span class="term" data-term="Superior rotation">superior rotation</span> turns its socket upward as you raise your arm overhead, while <span class="term" data-term="Inferior rotation">inferior rotation</span> brings it back down.</p>
+      <p>The forearm has its own twist: <span class="term" data-term="Pronation">pronation</span> rolls the palm to face backward, <span class="term" data-term="Supination">supination</span> rolls it forward (palm up). At the ankle, lifting the toes toward the shin is <span class="term" data-term="Dorsiflexion">dorsiflexion</span> and pointing them down is <span class="term" data-term="Plantar flexion">plantar flexion</span>. Tip the sole inward and that's <span class="term" data-term="Inversion">inversion</span>; tip it outward and it's <span class="term" data-term="Eversion">eversion</span>.</p>
+      <p>A few moves slide a part forward or back instead of bending it. Jut your jaw or round your shoulders forward and the part undergoes <span class="term" data-term="Protraction">protraction</span>; pull it straight back — like squeezing your shoulder blades together — and that's <span class="term" data-term="Retraction">retraction</span>.</p>
+    </div>
+    <div class="count-tag">▸ 13 Chapter 9 terms</div>
+    <a class="story-link" href="https://en.wikipedia.org/wiki/Eadweard_Muybridge" target="_blank" rel="noopener noreferrer">📖 Real story: <b>Muybridge freezes motion</b> ↗</a>
+  </article>
+
+  </div><!-- /tab-concepts -->
+
+  <!-- GLOSSARY -->
+  <div class="tab-panel" id="tab-glossary">
+    <h2>Glossary</h2>
+    <p class="glossary-intro">Every term from your Chapter 9–11 bank — its chapter, a plain-language definition, and a quick example of it in action. Type to filter.</p>
+    <input class="gloss-search" id="glossSearch" type="text" placeholder="Search terms or definitions…" aria-label="Search glossary" />
+    <div id="glossList"></div>
+  </div>
+
+  <!-- REAL STORIES -->
+  <div class="tab-panel" id="tab-stories">
+    <h2>Real Stories, Real People</h2>
+    <p class="stories-intro">Real people and well-documented cases behind each disease — the kind of stories that make the mechanisms stick. Each card has a quick summary; click through to read or watch the full story. Links open in a new tab.</p>
+    <div id="storiesList"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="tab-panel" id="tab-quiz">
+  <section class="quiz-section">
+    <h2>Term Quiz</h2>
+    <p class="quiz-intro">One question per term, drawn straight from the glossary. You get instant feedback and a running score — and at the end you can <strong>retry only the ones you missed</strong>, round after round, until every term is correct.</p>
+    <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+    <div id="quiz"></div>
+    <div class="final-card" id="finalCard">
+      <div class="big" id="finalPct">0%</div>
+      <div class="grade" id="finalGrade"></div>
+      <p class="msg" id="finalMsg"></p>
+      <button id="retryMissedBtn" onclick="retryMissed()" style="display:none;margin-right:10px;">↻ Retry missed</button>
+      <button onclick="resetQuiz()">New quiz</button>
+    </div>
+  </section>
+  </div><!-- /tab-quiz -->
+
+  <footer>Built for Bio 40A · Chapters 9–11 · Pure HTML/CSS/JS · Tap terms · Quiz with retry-missed</footer>
+</div>
+
+<!-- Definition popover -->
+<div class="pop-backdrop" id="popBackdrop">
+  <div class="pop">
+    <div class="term-name" id="popName"></div>
+    <div class="term-cat" id="popCat"></div>
+    <div class="term-def" id="popDef"></div>
+    <button class="close" onclick="closePop()">Close</button>
+  </div>
+</div>
+
+<script>
+/* ---------- DEFINITIONS DICTIONARY ---------- */
+const DEFS = {
+  // Chapter 10 — Muscle Tissue
+  "Hypertrophy": ["Ch 10 · Muscle Tissue", "Enlargement of muscle from existing fibers getting bigger (more myofibrils) — the gain from resistance training. Not new cells."],
+  "Atrophy": ["Ch 10 · Muscle Tissue", "Wasting / shrinkage of muscle as fibers lose myofibrils — from disuse, immobilization, or loss of nerve supply."],
+  "Sarcopenia": ["Ch 10 · Muscle Tissue", "Age-related loss of skeletal muscle mass, strength, and function."],
+  "Angiogenesis": ["Ch 10 · Muscle Tissue", "Formation of new blood vessels (capillaries) — e.g., new capillaries grown to better supply trained muscle."],
+  "Intercalated disc": ["Ch 10 · Muscle Tissue", "Specialized junction joining cardiac muscle cells end-to-end; holds desmosomes (anchor the cells) and gap junctions (spread the action potential)."],
+  "Desmosome": ["Ch 10 · Muscle Tissue", "An anchoring junction that mechanically welds adjacent cells together; in intercalated discs it stops cardiac cells pulling apart."],
+  "Autorhythmic": ["Ch 10 · Muscle Tissue", "Self-exciting — able to depolarize and contract rhythmically on its own, no nerve required (cardiac and some smooth muscle)."],
+  "Dense body": ["Ch 10 · Muscle Tissue", "Anchor point in smooth muscle where thin filaments attach — the functional equivalent of the Z disc in striated muscle."],
+  "Hyperplasia": ["Ch 10 · Muscle Tissue", "Increase in the NUMBER of cells (by division) — contrast with hypertrophy (bigger cells). Very limited in skeletal muscle."],
+  "Mesodermal somites": ["Ch 10 · Muscle Tissue", "Blocks of mesoderm in the embryo that give rise to skeletal muscle (also vertebrae and dermis); the source of myoblasts."],
+  "Satellite cell": ["Ch 10 · Muscle Tissue", "Myogenic stem cell between the sarcolemma and basal lamina of a muscle fiber; gives skeletal muscle its limited repair ability."],
+  "Myoblast": ["Ch 10 · Muscle Tissue", "Embryonic precursor cell that fuses with other myoblasts to build a skeletal muscle fiber."],
+  "Myotube": ["Ch 10 · Muscle Tissue", "Elongated, multinucleated cell formed when myoblasts fuse; it matures into a skeletal muscle fiber."],
+  "Fibrosis": ["Ch 10 · Muscle Tissue", "Replacement of damaged muscle with fibrous scar tissue — happens because skeletal muscle regenerates poorly."],
+  // Chapter 11 — Muscle Naming
+  "Origin": ["Ch 11 · Muscle Naming", "The muscle's attachment to the more stationary (less movable) bone — usually the proximal end."],
+  "Insertion": ["Ch 11 · Muscle Naming", "The attachment to the more movable bone; pulled toward the origin when the muscle contracts — usually distal."],
+  "Levers": ["Ch 11 · Muscle Naming", "A rigid bar (a bone) that moves around a fixed point when force is applied; bones act as levers in movement."],
+  "Fulcrums": ["Ch 11 · Muscle Naming", "The fixed pivot point a lever turns around; in the body a joint serves as the fulcrum."],
+  "Maximus": ["Ch 11 · Muscle Naming", "Naming term for size: largest (e.g., gluteus maximus)."],
+  "Medius": ["Ch 11 · Muscle Naming", "Naming term for size: middle / medium (e.g., gluteus medius)."],
+  "Minimus": ["Ch 11 · Muscle Naming", "Naming term for size: smallest (e.g., gluteus minimus)."],
+  "Brevis": ["Ch 11 · Muscle Naming", "Naming term for length: short (e.g., fibularis brevis)."],
+  "Longus": ["Ch 11 · Muscle Naming", "Naming term for length: long (e.g., adductor longus)."],
+  "Lateralis": ["Ch 11 · Muscle Naming", "Naming term for location: lateral, away from the midline (e.g., vastus lateralis)."],
+  "Medialis": ["Ch 11 · Muscle Naming", "Naming term for location: medial, toward the midline (e.g., vastus medialis)."],
+  "Rectus": ["Ch 11 · Muscle Naming", "Naming term for fiber direction: straight — fibers run parallel to the midline (e.g., rectus abdominis)."],
+  "Oblique": ["Ch 11 · Muscle Naming", "Naming term for fiber direction: slanted / diagonal to the midline (e.g., external oblique)."],
+  "Bi": ["Ch 11 · Muscle Naming", "Prefix for number of origins (heads): two — e.g., BIceps has two heads."],
+  "Tri": ["Ch 11 · Muscle Naming", "Prefix for number of origins (heads): three — e.g., TRIceps has three heads."],
+  "Flexor": ["Ch 11 · Muscle Naming", "Names a muscle by action: it flexes a joint (decreases the joint angle)."],
+  "Extensor": ["Ch 11 · Muscle Naming", "Names a muscle by action: it extends a joint (increases the joint angle)."],
+  "Abductor": ["Ch 11 · Muscle Naming", "Names a muscle by action: it moves a body part away from the midline."],
+  "Adductor": ["Ch 11 · Muscle Naming", "Names a muscle by action: it moves a body part toward the midline."],
+  // Chapter 9 — Joint Movements
+  "Flexion": ["Ch 9 · Joint Movements", "Movement that decreases the angle between two bones — bending the joint."],
+  "Extension": ["Ch 9 · Joint Movements", "Movement that increases the angle between two bones — straightening the joint."],
+  "Rotation": ["Ch 9 · Joint Movements", "Turning a bone around its own longitudinal axis."],
+  "Superior rotation": ["Ch 9 · Joint Movements", "Scapular movement that turns the glenoid cavity upward — as you raise the arm overhead."],
+  "Inferior rotation": ["Ch 9 · Joint Movements", "Scapular movement that turns the glenoid cavity downward — returning the arm from overhead."],
+  "Pronation": ["Ch 9 · Joint Movements", "Rotating the forearm so the palm faces backward / downward (the radius crosses over the ulna)."],
+  "Supination": ["Ch 9 · Joint Movements", "Rotating the forearm so the palm faces forward / upward (anatomical position)."],
+  "Dorsiflexion": ["Ch 9 · Joint Movements", "Bending the foot up at the ankle so the toes point upward (toward the shin)."],
+  "Plantar flexion": ["Ch 9 · Joint Movements", "Bending the foot down at the ankle so the toes point downward (pointing the toes)."],
+  "Inversion": ["Ch 9 · Joint Movements", "Turning the sole of the foot inward, to face the midline."],
+  "Eversion": ["Ch 9 · Joint Movements", "Turning the sole of the foot outward, to face away from the midline."],
+  "Protraction": ["Ch 9 · Joint Movements", "Moving a body part forward (anteriorly) in the horizontal plane — jutting the jaw, rounding the shoulders forward."],
+  "Retraction": ["Ch 9 · Joint Movements", "Moving a body part backward (posteriorly) — e.g., squeezing the shoulder blades together."]
+};
+
+/* ---------- POPOVER ---------- */
+const backdrop = document.getElementById('popBackdrop');
+document.querySelectorAll('.term').forEach(el => {
+  el.setAttribute('tabindex','0');
+  el.addEventListener('click', () => openPop(el.dataset.term));
+  el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();openPop(el.dataset.term);} });
+});
+function openPop(term){
+  const d = DEFS[term];
+  if(!d) return;
+  document.getElementById('popName').textContent = term;
+  document.getElementById('popCat').textContent = d[0];
+  document.getElementById('popDef').textContent = d[1];
+  backdrop.classList.add('open');
+}
+function closePop(){ backdrop.classList.remove('open'); }
+backdrop.addEventListener('click', e => { if(e.target===backdrop) closePop(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') closePop(); });
+
+/* ---------- QUIZ (definition -> term, with retry-missed loop) ---------- */
+const ALL_TERMS = Object.keys(DEFS);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function distractors(term, n){
+  const cat = DEFS[term][0];
+  let d = shuffle(ALL_TERMS.filter(t => t !== term && DEFS[t][0] === cat)).slice(0, n);
+  if(d.length < n){ d = d.concat(shuffle(ALL_TERMS.filter(t => t !== term && DEFS[t][0] !== cat && d.indexOf(t) < 0)).slice(0, n - d.length)); }
+  return d;
+}
+const quizEl = document.getElementById('quiz');
+let pool = ALL_TERMS.slice();
+let answered = {};
+let correctCount = 0;
+let missed = [];
+
+function buildQuiz(list){
+  pool = (list && list.length) ? list.slice() : ALL_TERMS.slice();
+  answered = {}; correctCount = 0; missed = [];
+  document.getElementById('finalCard').classList.remove('show');
+  quizEl.innerHTML = '';
+  pool.forEach((term, i) => {
+    const cat = DEFS[term][0], def = DEFS[term][1];
+    const opts = shuffle([term, ...distractors(term, 3)]);
+    const card = document.createElement('div');
+    card.className = 'q';
+    card.innerHTML = `<div class="q-num">Question ${i+1} of ${pool.length} · ${cat}</div>
+      <div class="q-text">${def}</div>
+      <div class="opts" id="opts-${i}"></div>
+      <div class="feedback" id="fb-${i}"></div>`;
+    quizEl.appendChild(card);
+    const wrap = card.querySelector(`#opts-${i}`);
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'opt'; b.textContent = opt;
+      b.onclick = () => answer(i, opt, b, term);
+      wrap.appendChild(b);
+    });
+  });
+  updateScore();
+}
+
+function answer(qi, choice, btn, correct){
+  if(answered[qi]) return;
+  answered[qi] = true;
+  const wrap = btn.parentElement;
+  const isRight = choice === correct;
+  if(isRight) correctCount++; else missed.push(correct);
+  [...wrap.children].forEach(b => { b.disabled = true;
+    if(b.textContent === correct) b.classList.add('correct');
+    else if(b === btn) b.classList.add('wrong'); });
+  const fb = document.getElementById(`fb-${qi}`);
+  fb.classList.add('show', isRight ? 'right' : 'nope');
+  fb.textContent = isRight ? '✓ Correct' : `✗ Correct answer: ${correct}`;
+  updateScore();
+  if(Object.keys(answered).length === pool.length) showFinal();
+}
+
+function updateScore(){
+  const done = Object.keys(answered).length;
+  document.getElementById('progress').style.width = (done/pool.length*100)+'%';
+  let box = document.getElementById('scoreBox');
+  if(!box){
+    box = document.createElement('div'); box.className = 'score-box'; box.id = 'scoreBox';
+    document.querySelector('.quiz-section').insertBefore(box, document.getElementById('finalCard'));
+  }
+  box.innerHTML = `<div><div class="label">Score</div><div class="val">${correctCount}/${pool.length}</div></div>
+    <div style="text-align:right"><div class="label">Answered</div><div class="val">${done}/${pool.length}</div></div>`;
+}
+
+function showFinal(){
+  const pct = Math.round(correctCount/pool.length*100);
+  document.getElementById('finalPct').textContent = pct + '%';
+  let grade, msg;
+  if(missed.length === 0){
+    grade = (pool.length === ALL_TERMS.length) ? 'Perfect' : 'All cleared';
+    msg = 'Every term correct — you cleared the whole set.';
+  } else if(pct >= 90){ grade='Mastery'; msg='Excellent — review the few you missed, then hit Retry missed to lock them in.'; }
+  else if(pct >= 80){ grade='Strong'; msg='Solid grasp. Retry the missed terms until the pile is empty.'; }
+  else if(pct >= 70){ grade='Passing'; msg='Decent — find those terms in the Concept Stories, then Retry missed.'; }
+  else if(pct >= 60){ grade='Shaky'; msg='Re-read the stories and the glossary, then Retry missed.'; }
+  else { grade='Needs review'; msg='Work back through the stories, tap every bolded term, then Retry missed.'; }
+  document.getElementById('finalGrade').textContent = grade;
+  document.getElementById('finalMsg').textContent = msg;
+  const rb = document.getElementById('retryMissedBtn');
+  if(missed.length){ rb.style.display = 'inline-block'; rb.textContent = '↻ Retry ' + missed.length + ' missed'; }
+  else { rb.style.display = 'none'; }
+  const card = document.getElementById('finalCard');
+  card.classList.add('show');
+  card.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function retryMissed(){
+  if(!missed.length) return;
+  buildQuiz(missed.slice());
+  window.scrollTo({top: document.querySelector('.quiz-section').offsetTop - 20, behavior:'smooth'});
+}
+function resetQuiz(){
+  buildQuiz(ALL_TERMS);
+  window.scrollTo({top: document.querySelector('.quiz-section').offsetTop - 20, behavior:'smooth'});
+}
+
+buildQuiz(ALL_TERMS);
+
+/* ---------- TAB SWITCHING ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ---------- REAL STORIES ---------- */
+const STORIES = [
+  { disease:"Building & Losing Muscle", sub:"Chapter 10 · regeneration, atrophy, aging", items:[
+    {title:"Scott Kelly — a year in space", meta:"NASA Twins Study · Wikipedia", url:"https://en.wikipedia.org/wiki/Scott_Kelly_(astronaut)", emoji:"\u{1F9D1}‍\u{1F680}", desc:"On his 340-day mission, astronaut Scott Kelly's muscles wasted in microgravity despite hours of daily exercise — a fast-forward case of disuse atrophy that NASA tracked against his identical twin on Earth."},
+    {title:"Sarcopenia & aging well", meta:"Wikipedia", url:"https://en.wikipedia.org/wiki/Sarcopenia", emoji:"\u{1F475}", desc:"Sarcopenia — the gradual loss of muscle with age — affects a large share of adults over 80. Resistance training is the best-proven way to slow it, proof that the muscle's repair crew keeps working late in life."},
+    {title:"Muscle memory & satellite cells", meta:"Wikipedia", url:"https://en.wikipedia.org/wiki/Muscle_memory", emoji:"\u{1F4AA}", desc:"Train, stop, then train again and muscle bounces back faster the second time. One leading idea: nuclei added by satellite cells during the first round of hypertrophy may linger, giving the fiber a kind of memory."}
+  ]},
+  { disease:"Naming the Body", sub:"Chapter 11 · the anatomists & the lever", items:[
+    {title:"Andreas Vesalius", meta:"De humani corporis fabrica, 1543 · Wikipedia", url:"https://en.wikipedia.org/wiki/Andreas_Vesalius", emoji:"\u{1F4D6}", desc:"Vesalius dissected and illustrated the muscles himself, overturning centuries of error and laying down the systematic naming you're learning — origin and insertion, by size, shape, and action."},
+    {title:"Archimedes and the lever", meta:"Wikipedia", url:"https://en.wikipedia.org/wiki/Lever", emoji:"⚖️", desc:"Give me a place to stand and I will move the Earth. Archimedes' law of the lever is the exact physics your skeleton uses — every muscle pulls on a bony lever turning around a joint-fulcrum."},
+    {title:"Galen, the gladiators' physician", meta:"Wikipedia", url:"https://en.wikipedia.org/wiki/Galen", emoji:"\u{1F3DB}️", desc:"Treating wounded gladiators in Rome, Galen mapped muscles and movement centuries before Vesalius — brilliant, but partly wrong, because he dissected animals rather than humans."}
+  ]},
+  { disease:"Capturing Movement", sub:"Chapter 9 · motion, in real life", items:[
+    {title:"Eadweard Muybridge freezes motion", meta:"The Horse in Motion, 1878 · Wikipedia", url:"https://en.wikipedia.org/wiki/Eadweard_Muybridge", emoji:"\u{1F39E}️", desc:"To settle a bet over whether a galloping horse ever has all four hooves off the ground, Muybridge rigged cameras to freeze movement — the first stop-motion study of locomotion, and a grandparent of modern gait analysis."},
+    {title:"Gait analysis in the clinic", meta:"Wikipedia", url:"https://en.wikipedia.org/wiki/Gait_analysis", emoji:"\u{1F6B6}", desc:"Clinics film patients walking and measure flexion, extension, and rotation at each joint to diagnose injuries and tune rehab — the movement vocabulary of Chapter 9, used on real patients every day."},
+    {title:"Range of motion in rehab", meta:"Wikipedia", url:"https://en.wikipedia.org/wiki/Range_of_motion", emoji:"\u{1FA7A}", desc:"After injury or surgery, physical therapists track range of motion — how far a joint can flex, extend, pronate, or supinate — as the headline number for recovery."}
+  ]}
+];
+
+function buildStories(){
+  const wrap = document.getElementById('storiesList');
+  const frag = document.createDocumentFragment();
+  STORIES.forEach(g => {
+    const sec = document.createElement('div');
+    sec.className = 'story-group';
+    let html = `<h3>${g.disease}</h3><div class="sg-sub">${g.sub}</div>`;
+    g.items.forEach(it => {
+      const thumb = it.thumb
+        ? `<img class="sc-thumb" src="${it.thumb}" alt="${it.title}" loading="lazy">`
+        : `<div class="sc-thumb sc-thumb-ph">${it.emoji || '📖'}</div>`;
+      html += `<a class="story-card" href="${it.url}" target="_blank" rel="noopener noreferrer">` +
+        thumb +
+        `<div class="sc-body">` +
+        `<div class="sc-title">${it.title} <span class="arrow">↗</span></div>` +
+        `<div class="sc-meta">${it.meta}</div>` +
+        `<div class="sc-desc">${it.desc}</div>` +
+        `</div></a>`;
+    });
+    sec.innerHTML = html;
+    frag.appendChild(sec);
+  });
+  wrap.appendChild(frag);
+}
+buildStories();
+
+/* ---------- ELI5 TOGGLES ---------- */
+document.querySelectorAll('.eli5-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const panel = btn.nextElementSibling;
+    const open = panel.classList.toggle('open');
+    btn.classList.toggle('open', open);
+    btn.querySelector('.label').textContent = open ? "Hide simple version" : "Explain it like I'm 5";
+  });
+});
+
+/* ---------- GLOSSARY: brief "in action" example per term ---------- */
+const EXAMPLES = {
+  "Hypertrophy": "Months of curling heavy dumbbells thickens each biceps fiber — the muscle visibly grows.",
+  "Atrophy": "Six weeks in a cast and the calf comes out noticeably thinner than the other leg.",
+  "Sarcopenia": "An 80-year-old struggles to rise from a chair as decades of muscle loss add up.",
+  "Angiogenesis": "Endurance training sprouts new capillaries so trained muscle gets more oxygen per beat.",
+  "Intercalated disc": "Heart cells stay locked together and fire in unison because intercalated discs link them.",
+  "Desmosome": "Like spot-welds, desmosomes keep cardiac cells from tearing apart with every heartbeat.",
+  "Autorhythmic": "A heart removed for transplant keeps beating on its own — autorhythmic cells set the pace.",
+  "Dense body": "Smooth muscle in the gut shortens by pulling its filaments against dense bodies.",
+  "Hyperplasia": "Cell numbers rise by hyperplasia in some tissues, but a trained biceps mostly just thickens, not multiplies.",
+  "Mesodermal somites": "Early in development, rows of somites along the embryo's back become the body's muscles.",
+  "Satellite cell": "After a torn muscle, satellite cells wake up and fuse in to patch the damaged fibers.",
+  "Myoblast": "In the embryo, myoblasts crowd together and merge to start a new muscle fiber.",
+  "Myotube": "Freshly fused myoblasts form a long myotube that will mature into a working fiber.",
+  "Fibrosis": "A severe muscle tear can heal as stiff scar — fibrosis — instead of fresh muscle.",
+  "Origin": "The biceps' origin sits on the scapula, the bone that barely moves during a curl.",
+  "Insertion": "The biceps' insertion on the radius is yanked upward, bending the elbow.",
+  "Levers": "Your forearm is a lever the biceps pulls to lift a weight.",
+  "Fulcrums": "The elbow joint is the fulcrum the forearm-lever pivots around.",
+  "Maximus": "Gluteus maximus is the largest of the three glute muscles.",
+  "Medius": "Gluteus medius is the middle-sized glute, under the maximus.",
+  "Minimus": "Gluteus minimus is the smallest and deepest of the glutes.",
+  "Brevis": "Fibularis brevis is the shorter of the two fibularis muscles.",
+  "Longus": "Adductor longus is the longer, more superficial adductor.",
+  "Lateralis": "Vastus lateralis sits on the outer (lateral) thigh.",
+  "Medialis": "Vastus medialis bulges on the inner (medial) thigh just above the knee.",
+  "Rectus": "Rectus abdominis runs straight up the belly — the 'six-pack.'",
+  "Oblique": "The external oblique's fibers run on a slant across the side of the abdomen.",
+  "Bi": "Biceps brachii has two heads — the 'bi-' gives it away.",
+  "Tri": "Triceps brachii has three heads — 'tri-' for three.",
+  "Flexor": "Flexor carpi radialis bends (flexes) the wrist.",
+  "Extensor": "Extensor digitorum straightens (extends) the fingers.",
+  "Abductor": "Abductor pollicis pulls the thumb away from the hand.",
+  "Adductor": "The adductors of the thigh squeeze the legs back together.",
+  "Flexion": "Doing a biceps curl flexes the elbow.",
+  "Extension": "Standing up straight from a squat extends the knees and hips.",
+  "Rotation": "Shaking your head 'no' rotates the neck.",
+  "Superior rotation": "Reaching for a high shelf superiorly rotates the scapula.",
+  "Inferior rotation": "Lowering your arm back to your side inferiorly rotates the scapula.",
+  "Pronation": "Turning a doorknob to pour a jug pronates the forearm (palm down).",
+  "Supination": "Holding a bowl of soup supinates the forearm (palm up).",
+  "Dorsiflexion": "Pulling your toes up to walk on your heels is dorsiflexion.",
+  "Plantar flexion": "Pressing the gas pedal or standing on tiptoe is plantar flexion.",
+  "Inversion": "Rolling your ankle so the sole faces inward is inversion.",
+  "Eversion": "Tilting the sole outward, away from the body, is eversion.",
+  "Protraction": "Reaching forward to push a heavy door protracts the shoulders.",
+  "Retraction": "Pinching your shoulder blades together in good posture is retraction."
+};
+
+function buildGlossary(){
+  const list = document.getElementById('glossList');
+  const frag = document.createDocumentFragment();
+  Object.keys(DEFS).forEach(term => {
+    const [cat, def] = DEFS[term];
+    const ex = EXAMPLES[term] || '';
+    const card = document.createElement('div');
+    card.className = 'gloss-card';
+    card.dataset.search = (term + ' ' + cat + ' ' + def + ' ' + ex).toLowerCase();
+    let html = `<h4>${term}</h4><div class="gloss-cat">${cat}</div><div class="gloss-def">${def}</div>`;
+    if(ex) html += `<div class="gloss-ex"><b>In action</b>${ex}</div>`;
+    card.innerHTML = html;
+    frag.appendChild(card);
+  });
+  list.appendChild(frag);
+}
+buildGlossary();
+
+const glossSearch = document.getElementById('glossSearch');
+glossSearch.addEventListener('input', () => {
+  const q = glossSearch.value.trim().toLowerCase();
+  let any = false;
+  document.querySelectorAll('#glossList .gloss-card').forEach(c => {
+    const show = !q || c.dataset.search.includes(q);
+    c.style.display = show ? '' : 'none';
+    if(show) any = true;
+  });
+  let empty = document.getElementById('glossEmpty');
+  if(!any){
+    if(!empty){
+      empty = document.createElement('div');
+      empty.id = 'glossEmpty';
+      empty.className = 'gloss-empty';
+      empty.textContent = 'No terms match your search.';
+      document.getElementById('glossList').appendChild(empty);
+    }
+    empty.style.display = '';
+  } else if(empty){
+    empty.style.display = 'none';
+  }
+});
+</script>
+</body>
+</html>
